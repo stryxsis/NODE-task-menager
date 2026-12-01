@@ -1,0 +1,17 @@
+{
+  "name": "task-traker",
+  "version": "1.0.0",
+  "description": "Project for creat a task menarger",
+  "license": "MIT",
+  "author": "Vlad Costin",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "debug": "node index.js add \"Andare a fare la spesa\"",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10"
+  }
+}
