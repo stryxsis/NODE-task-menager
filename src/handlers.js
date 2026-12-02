@@ -1,5 +1,5 @@
 import { printError } from "./printError.js";
-import { validateDescriptionTask, validateIdUserInput } from "./validators.js";
+import { validateArgumentsQuantity, validateDescriptionTask, validateIdUserInput } from "./validators.js";
 import { dbOpenFile, dbWriteJSONFile, dbCloseFile, dbReadJSONFile } from "./db.js";
 import { createTemplateInfoUser, helperCreatTask, helperFileAddTask, helperGenerateId, helperGetNowTime, helperSerchTask, helperDeleteTask } from "./helpers.js";
 
@@ -11,16 +11,21 @@ const pathFileBD = "./data/database.json";
 const pathFileUser = "./data/userInfo.json";
 
 async function handlerAddTask(inputUser) {
-  // Check if the description is good
-  let value;
+  const quantityArguments = 1;
+
   let fdDB;
   let fdUser;
   let userInfoJSON;
 
   try {
-    if (!(value = validateDescriptionTask(inputUser.slice(1))).valid) {
-      throw new Error(value.message);
+    let value;
+    let value2;
+
+    if (!(value2 = validateArgumentsQuantity(inputUser.slice(1), quantityArguments)).valid) {
+      const complitErrorMex = `${value2.message} CORRECT PROMT: add '<desscription>'`;
+      throw new Error(complitErrorMex);
     }
+    if (!(value = validateDescriptionTask(inputUser.slice(1))).valid) throw new Error(value.message);
 
     // Open the db file
     fdDB = await dbOpenFile(pathFileBD);
@@ -94,12 +99,20 @@ async function handlerAddTask(inputUser) {
 
 // handler for menagment update command
 async function handlerUpdateTask(inputUser) {
+  const quantityArguments = 2;
+
   let fdDB;
 
   try {
+    let value;
     let idValidate;
     let dessValidate;
     let taskTag;
+
+    if (!(value = validateArgumentsQuantity(inputUser.slice(1), quantityArguments)).valid) {
+      const complitErrorMex = `${value.message} CORRECT PROMT: update <id> '<new desscription>'`;
+      throw new Error(complitErrorMex);
+    }
 
     // Validate id
     if (!(idValidate = validateIdUserInput(inputUser.slice(1))).valid) {
@@ -154,17 +167,20 @@ async function handlerUpdateTask(inputUser) {
 }
 
 async function handlerDeleteTask(inputUser) {
+  const quantityArguments = 1;
+
   let fdDB;
 
   try {
+    let value;
     let idValidate;
 
-    if (inputUser.length > 2) {
-      throw new Error("ERROR: delete faild.\nREFERENCE: delete <id> (put number no string) not put anoder argoment pleas!!!");
+    if (!(value = validateArgumentsQuantity(inputUser.slice(1), quantityArguments)).valid) {
+      const complitErrorMex = `${value.message} CORRECT PROMT: delete <id> (put number no string) not put anoder argoment pleas!!!`;
+      throw new Error(complitErrorMex);
     }
 
     // Validate id
-    console.log();
     if (!(idValidate = validateIdUserInput(inputUser.slice(1))).valid) {
       arrErrors.push(new Error(idValidate.message));
       throw new Error("ERROR: delete faild.\nREFERENCE: delete <id> (put number no string)");
@@ -203,14 +219,51 @@ async function handlerDeleteTask(inputUser) {
   }
 }
 
-async function handlerChangeStateTask(inputUser) {
-  return;
+async function handlerChangeStateTask(state, inputUser) {
+  const quantityArguments = 1;
+
   let fdDB;
 
   try {
-    if (inputUser.length > 2) {
-      throw new Error("ERROR: delete faild.\nREFERENCE: delete <id> (put number no string) not put anoder argoment pleas!!!");
+    let value;
+    let idValidate;
+    let taskTag;
+
+    if (!(value = validateArgumentsQuantity(inputUser.slice(1), quantityArguments)).valid) {
+      const complitErrorMex = `${value.message} CORRECT PROMT: mark-in-progress | mark-done <id>`;
+      throw new Error(complitErrorMex);
     }
+
+    if (!(idValidate = validateIdUserInput(inputUser.slice(1))).valid) {
+      arrErrors.push(new Error(idValidate.message));
+      throw new Error("ERROR: delete faild.\nREFERENCE: mark-in-progress | mark-done <id> (put number no string)");
+    }
+
+    const idUser = Number(inputUser[1]);
+    const _state = state;
+
+    // take handler file
+    fdDB = await dbOpenFile(pathFileBD);
+
+    // Take all toDo
+    let tasksJSONFile = await dbReadJSONFile(fdDB);
+
+    // Serch tag todo in the toDo file
+    if (!(taskTag = helperSerchTask(idUser, tasksJSONFile))) {
+      throw new Error("task not found, id is correct? use command list for view all task end control if your id exist");
+    }
+
+    if (taskTag.status == _state) {
+      console.log(`MESSAGE: The status is just: ${_state}`);
+      return
+    }
+
+    taskTag.status = _state;
+    taskTag.updateAt = helperGetNowTime();
+
+    await fdDB.truncate(0);
+
+    await dbWriteJSONFile(fdDB, tasksJSONFile);
   } catch (error) {
     arrErrors.push(error);
   } finally {

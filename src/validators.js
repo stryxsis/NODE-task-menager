@@ -40,4 +40,4 @@ function validateIdUserInput(id) {
   else return createValidationResult(true, "ok");
 }
 
-export { validateArgumentsPresence, validateDescriptionTask, validateIdUserInput };
+export { validateArgumentsPresence, validateArgumentsQuantity, validateDescriptionTask, validateIdUserInput };

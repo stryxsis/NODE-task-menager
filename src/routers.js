@@ -36,10 +36,10 @@ async function routerComand(inputUser) {
       await handlerDeleteTask(inputUser);
       break;
     case "mark-in-progress":
-      await handlerChangeStateTask(inputUser);
+      await handlerChangeStateTask("in progress", inputUser);
       break;
     case "mark-done":
-      console.log("mark-done");
+      await handlerChangeStateTask("done", inputUser);
       break;
     case "list":
       routerList(inputUser);
