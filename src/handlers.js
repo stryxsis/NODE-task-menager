@@ -1,7 +1,7 @@
 import { printError } from "./printError.js";
-import { validateDescriptionTask } from "./validators.js";
+import { validateDescriptionTask, validateIdUserInput } from "./validators.js";
 import { dbOpenFile, dbWriteJSONFile, dbCloseFile, dbReadJSONFile } from "./db.js";
-import { createTemplateInfoUser, helperCreatTask, helperFileAddTask, helperGenerateId } from "./helpers.js";
+import { createTemplateInfoUser, helperCreatTask, helperFileAddTask, helperGenerateId, helperGetNowTime, helperSerchTask } from "./helpers.js";
 
 // I use a array because i don't want lost error
 const arrErrors = [];
@@ -18,7 +18,6 @@ async function handlerAddTask(inputUser) {
   try {
     if (!(value = validateDescriptionTask(inputUser.slice(1))).valid) {
       throw new Error(value.message);
-      // printError(value.message);
     }
 
     // Open the db file
@@ -91,4 +90,82 @@ async function handlerAddTask(inputUser) {
   }
 }
 
-export { handlerAddTask };
+// handler for menagment update command
+async function handlerUpdateTask(inputUser) {
+  let fdDB;
+
+  try {
+    let idValidate;
+    let dessValidate;
+    let taskTag;
+
+    // Validate id
+    if (!(idValidate = validateIdUserInput(inputUser.slice(1))).valid) {
+      arrErrors.push(new Error(idValidate.message));
+      throw new Error("ERROR: update faild.\nREFERENCE: update <id> (put number no string) '<new Description>' (string)");
+    }
+
+    // Validate des
+    if (!(dessValidate = validateDescriptionTask(inputUser.slice(2))).valid) {
+      throw new Error(dessValidate.message);
+    }
+
+    const idUser = Number(inputUser[1]);
+    const newDess = inputUser[2].trim();
+
+    // Take handler file db
+    fdDB = await dbOpenFile(pathFileBD);
+
+    // Take all toDo
+    const tasksJSONFile = await dbReadJSONFile(fdDB);
+
+    // Serch tag todo in the toDo file
+    if (!(taskTag = helperSerchTask(idUser, tasksJSONFile))) {
+      throw new Error("task not found, id is correct? use command list for view all task end control if your id exist");
+    }
+
+    // Change dess, I exploit Object References → Shallow Copy for modifed the principal obj
+    // taskTag have a referens at tasksJSONFile[id]
+    taskTag.desscription = newDess;
+    taskTag.updateAt = helperGetNowTime();
+
+    // Truncate the file to 0, eviting to brake a json file
+    await fdDB.truncate(0);
+
+    // Write in the file
+    await dbWriteJSONFile(fdDB, tasksJSONFile);
+    console.log("Task updated");
+
+    // console.log(taskTag);
+  } catch (error) {
+    arrErrors.push(error);
+  } finally {
+    try {
+      if (fdDB) await dbCloseFile(fdDB);
+    } catch (error) {
+      arrErrors.push(error);
+    }
+
+    // console.log(inputUser);
+    if (arrErrors.length) throw new AggregateError(arrErrors, `ERROR: update error file, num error: ${arrErrors.length}`);
+  }
+}
+
+function handlerDeleteTask(inputUser) {
+  return;
+  let fdDB;
+
+  try {
+    let idValidate;
+    // Validate id
+    if (!(idValidate = validateIdUserInput(inputUser.slice(1))).valid) {
+      arrErrors.push(new Error(idValidate.message));
+      throw new Error("ERROR: delete faild.\nREFERENCE: delete <id> (put number no string)");
+    }
+  } catch (error) {
+    arrErrors.push(error);
+  } finally {
+  }
+}
+
+export { handlerAddTask, handlerUpdateTask, handlerDeleteTask };

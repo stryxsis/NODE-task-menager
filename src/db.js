@@ -4,7 +4,12 @@ import { createTemplateInfoUser } from "./helpers.js";
 
 const { O_CREAT, O_RDWR } = fs.constants;
 
-// Function for open db
+/**
+ * Opens a file
+ *
+ * @param {string} urlDB - path of the file
+ * @returns {Promise<import('node:fs/promises').FileHandle>} - a handler for open a file
+ */
 async function dbOpenFile(urlDB) {
   const fileDescriptorDB = await fs.open(urlDB, O_RDWR | O_CREAT);
   console.log(`FD: ${fileDescriptorDB.fd} is open...`);
@@ -18,7 +23,12 @@ async function dbCloseFile(fileDescriptorDB) {
   console.log(`FD: ${fd} is close!!`);
 }
 
-// Function for read a file
+/**
+ * Read file trassform in JSON struct for js
+ *
+ * @param {Promise<import('node:fs/promises').FileHandle>} fd - handler file
+ * @returns {JSON} JSON struct readable js
+ */
 async function dbReadJSONFile(fd) {
   let tasksJSON = [];
 

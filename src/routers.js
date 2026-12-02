@@ -1,6 +1,6 @@
 import { printError } from "./printError.js";
 import { validateDescriptionTask } from "./validators.js";
-import { handlerAddTask } from "./handlers.js";
+import { handlerAddTask, handlerUpdateTask, handlerDeleteTask } from "./handlers.js";
 
 async function routerList(inputUser) {
   switch (inputUser[1]) {
@@ -30,10 +30,10 @@ async function routerComand(inputUser) {
       await handlerAddTask(inputUser);
       break;
     case "update":
-      console.log("update");
+      await handlerUpdateTask(inputUser);
       break;
     case "delete":
-      console.log("delete");
+      await handlerDeleteTask(inputUser);
       break;
     case "mark-in-progress":
       console.log("mark-in-progress");

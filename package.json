@@ -8,7 +8,7 @@
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "debug": "node index.js add \"Andare a fare la spesa\"",
+    "debug": "node index.js update '' 'Andare'",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "dependencies": {

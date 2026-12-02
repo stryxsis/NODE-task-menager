@@ -4,7 +4,7 @@ import { createValidationResult } from "./helpers.js";
 // Funzione che serve a controllare se l'utente a effettivamente avviato il programma con un comando
 function validateArgumentsPresence(inputUser) {
   if (inputUser.length == 0) return createValidationResult(false, "ERROR: not run program never comand: add - update - delete - mark-done - list - list done - list todo - list in-progress");
-  return createValidationResult(true, null);
+  return createValidationResult(true, "ok");
 }
 
 // Valideta a description
@@ -26,4 +26,13 @@ function validateDescriptionTask(dess) {
   return createValidationResult(true, null);
 }
 
-export { validateArgumentsPresence, validateDescriptionTask };
+function validateIdUserInput(id) {
+  // isNumber??
+  const REGEXisNumber = /^\d+$/;
+
+  if (id.length == 0) return createValidationResult(false, "ERROR: id dont find");
+  else if (!id[0].match(REGEXisNumber)) return createValidationResult(false, "ERROR: id is not a number");
+  else return createValidationResult(true, "ok");
+}
+
+export { validateArgumentsPresence, validateDescriptionTask, validateIdUserInput };

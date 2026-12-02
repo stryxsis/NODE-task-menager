@@ -58,4 +58,8 @@ function helperGenerateId(fd, tasksJSONFile, userInfo) {
   return _id;
 }
 
-export { createValidationResult, createTemplateInfoUser, helperFileAddTask, helperCreatTask, helperGenerateId };
+function helperSerchTask(id, tasksJSON) {
+  return tasksJSON.filter((el) => el.id === id)[0];
+}
+
+export { createValidationResult, createTemplateInfoUser, helperFileAddTask, helperCreatTask, helperGenerateId, helperSerchTask, helperGetNowTime };
