@@ -1,10 +1,12 @@
 import { printError } from "./printError.js";
 import { validateDescriptionTask, validateIdUserInput } from "./validators.js";
 import { dbOpenFile, dbWriteJSONFile, dbCloseFile, dbReadJSONFile } from "./db.js";
-import { createTemplateInfoUser, helperCreatTask, helperFileAddTask, helperGenerateId, helperGetNowTime, helperSerchTask } from "./helpers.js";
+import { createTemplateInfoUser, helperCreatTask, helperFileAddTask, helperGenerateId, helperGetNowTime, helperSerchTask, helperDeleteTask } from "./helpers.js";
 
 // I use a array because i don't want lost error
 const arrErrors = [];
+
+// .env
 const pathFileBD = "./data/database.json";
 const pathFileUser = "./data/userInfo.json";
 
@@ -151,21 +153,75 @@ async function handlerUpdateTask(inputUser) {
   }
 }
 
-function handlerDeleteTask(inputUser) {
-  return;
+async function handlerDeleteTask(inputUser) {
   let fdDB;
 
   try {
     let idValidate;
+
+    if (inputUser.length > 2) {
+      throw new Error("ERROR: delete faild.\nREFERENCE: delete <id> (put number no string) not put anoder argoment pleas!!!");
+    }
+
     // Validate id
+    console.log();
     if (!(idValidate = validateIdUserInput(inputUser.slice(1))).valid) {
       arrErrors.push(new Error(idValidate.message));
       throw new Error("ERROR: delete faild.\nREFERENCE: delete <id> (put number no string)");
     }
+
+    const idUser = Number(inputUser[1]);
+
+    // take handler file
+    fdDB = await dbOpenFile(pathFileBD);
+
+    // Take all toDo
+    let tasksJSONFile = await dbReadJSONFile(fdDB);
+
+    // Serch tag todo in the toDo file
+    if (!helperSerchTask(idUser, tasksJSONFile)) {
+      throw new Error("task not found, id is correct? use command list for view all task end control if your id exist");
+    }
+
+    if (!(tasksJSONFile = helperDeleteTask(idUser, tasksJSONFile))) {
+      throw new Error("ERRORE: the helperDeleteTask faild");
+    }
+
+    await fdDB.truncate(0);
+
+    await dbWriteJSONFile(fdDB, tasksJSONFile);
   } catch (error) {
     arrErrors.push(error);
   } finally {
+    try {
+      if (fdDB) await dbCloseFile(fdDB);
+    } catch (error) {
+      arrErrors.push(error);
+    }
+
+    if (arrErrors.length) throw new AggregateError(arrErrors, `ERROR: delete error file, num error: ${arrErrors.length}`);
   }
 }
 
-export { handlerAddTask, handlerUpdateTask, handlerDeleteTask };
+async function handlerChangeStateTask(inputUser) {
+  return;
+  let fdDB;
+
+  try {
+    if (inputUser.length > 2) {
+      throw new Error("ERROR: delete faild.\nREFERENCE: delete <id> (put number no string) not put anoder argoment pleas!!!");
+    }
+  } catch (error) {
+    arrErrors.push(error);
+  } finally {
+    try {
+      if (fdDB) await dbCloseFile(fdDB);
+    } catch (error) {
+      arrErrors.push(error);
+    }
+
+    if (arrErrors.length) throw new AggregateError(arrErrors, `ERROR: delete error file, num error: ${arrErrors.length}`);
+  }
+}
+
+export { handlerAddTask, handlerUpdateTask, handlerDeleteTask, handlerChangeStateTask };

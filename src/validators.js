@@ -7,6 +7,11 @@ function validateArgumentsPresence(inputUser) {
   return createValidationResult(true, "ok");
 }
 
+function validateArgumentsQuantity(inputUser, quantity) {
+  if (inputUser.length !== quantity) return createValidationResult(false, "ERROR: number of arguments not coincid:");
+  return createValidationResult(true, "ok");
+}
+
 // Valideta a description
 function validateDescriptionTask(dess) {
   const REGEX = /\S/g;

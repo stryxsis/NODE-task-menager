@@ -62,4 +62,10 @@ function helperSerchTask(id, tasksJSON) {
   return tasksJSON.filter((el) => el.id === id)[0];
 }
 
-export { createValidationResult, createTemplateInfoUser, helperFileAddTask, helperCreatTask, helperGenerateId, helperSerchTask, helperGetNowTime };
+function helperDeleteTask(id, tasksJSON) {
+  return tasksJSON.filter((el) => {
+    return el.id !== id;
+  });
+}
+
+export { createValidationResult, createTemplateInfoUser, helperFileAddTask, helperCreatTask, helperGenerateId, helperSerchTask, helperGetNowTime, helperDeleteTask };
